@@ -204,9 +204,9 @@ class SagerNet : Application(),
 
         var appVersionNameForDisplay = {
             var n = BuildConfig.VERSION_NAME
-            if (isPreview) {
+            if (isPreview && BuildConfig.PRE_VERSION_NAME.isNotBlank() && BuildConfig.PRE_VERSION_NAME != BuildConfig.VERSION_NAME) {
                 n += " " + BuildConfig.PRE_VERSION_NAME
-            } else if (!isOss) {
+            } else if (!isOss && !isPreview) {
                 n += " ${BuildConfig.FLAVOR}"
             }
             if (BuildConfig.DEBUG) {

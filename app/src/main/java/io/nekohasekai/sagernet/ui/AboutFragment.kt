@@ -34,6 +34,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import io.nekohasekai.sagernet.SagerNet
 import io.nekohasekai.sagernet.database.DataStore
 import moe.matsuri.nb4a.utils.Util
+import org.json.JSONArray
 import org.json.JSONObject
 
 class AboutFragment : ToolbarFragment(R.layout.layout_about) {
@@ -246,16 +247,24 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                     }
                     val response = client.newRequest().apply {
                         if (checkPreview) {
-                            setURL("https://api.github.com/repos/illtree/NekoBoxForAndroid/releases/tags/v${BuildConfig.VERSION_NAME}-preview")
+                            setURL("https://api.github.com/repos/illtree/NekoBoxForAndroid/releases?per_page=10")
                         } else {
                             setURL("https://api.github.com/repos/illtree/NekoBoxForAndroid/releases/latest")
                         }
                     }.execute()
-                    val release = JSONObject(Util.getStringBox(response.contentString))
-                    val releaseName = release.optString("name").ifBlank { release.optString("tag_name") }
-                    val releaseUrl = release.getString("html_url")
+                    val body = Util.getStringBox(response.contentString)
+                    val release = if (checkPreview) {
+                        val releases = JSONArray(body)
+                        (0 until releases.length())
+                            .map { releases.getJSONObject(it) }
+                            .firstOrNull { !it.optBoolean("draft", false) }
+                    } else {
+                        JSONObject(body)
+                    }
+                    val releaseName = release?.optString("name")?.ifBlank { release.optString("tag_name") } ?: ""
+                    val releaseUrl = release?.optString("html_url") ?: ""
                     val currentVersion = if (checkPreview && isPreview) BuildConfig.PRE_VERSION_NAME else BuildConfig.VERSION_NAME
-                    val haveUpdate = releaseName.isNotBlank() && isRemoteVersionNewer(releaseName, currentVersion)
+                    val haveUpdate = releaseName.isNotBlank() && releaseUrl.isNotBlank() && isRemoteVersionNewer(releaseName, currentVersion)
                     runOnMainDispatcher {
                         if (haveUpdate) {
                             val context = requireContext()
