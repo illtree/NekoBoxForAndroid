@@ -139,4 +139,12 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload v1.4.3-preview ${{ env.APK_DIR }}/*.apk --clobber --repo illtree/NekoBoxForAndroid
+          VERSION_NAME=$(grep '^VERSION_NAME=' nb4a.properties | cut -d'=' -f2 | tr -d '\r')
+          PRE_VERSION_NAME=$(grep '^PRE_VERSION_NAME=' nb4a.properties | cut -d'=' -f2 | tr -d '\r')
+          TAG="v${VERSION_NAME}-preview"
+          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
+            gh release upload "$TAG" ${{ env.APK_DIR }}/*.apk --clobber --repo "${{ github.repository }}"
+            gh release edit "$TAG" --title "$PRE_VERSION_NAME" --repo "${{ github.repository }}"
+          else
+            gh release create "$TAG" ${{ env.APK_DIR }}/*.apk --prerelease --title "$PRE_VERSION_NAME" --notes "Automated preview build ($PRE_VERSION_NAME)" --repo "${{ github.repository }}"
+          fi

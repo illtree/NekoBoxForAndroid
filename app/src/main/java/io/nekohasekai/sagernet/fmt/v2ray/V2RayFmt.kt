@@ -609,9 +609,6 @@ fun buildSingBoxOutboundTLS(bean: StandardV2RayBean): OutboundTLSOptions? {
                 enabled = true
                 public_key = bean.realityPubKey
                 short_id = bean.realityShortId
-                if (!bean.realitySpiderX.isNullOrBlank()) {
-                    spider_x = bean.realitySpiderX
-                }
             }
             if (fp.isNullOrBlank()) fp = "chrome"
         }

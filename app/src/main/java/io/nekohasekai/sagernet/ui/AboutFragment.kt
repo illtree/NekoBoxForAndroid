@@ -224,9 +224,15 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                 if (r < c) return false
             }
             if (remote.contains("-") && current.contains("-")) {
-                val rSuffix = remote.substringAfter("-").replace("-", "").toLongOrNull() ?: 0L
-                val cSuffix = current.substringAfter("-").replace("-", "").toLongOrNull() ?: 0L
-                return rSuffix > cSuffix
+                val rSuffixParts = remote.substringAfter("-").split("-").mapNotNull { it.toLongOrNull() }
+                val cSuffixParts = current.substringAfter("-").split("-").mapNotNull { it.toLongOrNull() }
+                val maxSuffix = maxOf(rSuffixParts.size, cSuffixParts.size)
+                for (i in 0 until maxSuffix) {
+                    val r = rSuffixParts.getOrElse(i) { 0L }
+                    val c = cSuffixParts.getOrElse(i) { 0L }
+                    if (r > c) return true
+                    if (r < c) return false
+                }
             }
             return false
         }
@@ -240,7 +246,7 @@ class AboutFragment : ToolbarFragment(R.layout.layout_about) {
                     }
                     val response = client.newRequest().apply {
                         if (checkPreview) {
-                            setURL("https://api.github.com/repos/illtree/NekoBoxForAndroid/releases/tags/v1.4.3-preview")
+                            setURL("https://api.github.com/repos/illtree/NekoBoxForAndroid/releases/tags/v${BuildConfig.VERSION_NAME}-preview")
                         } else {
                             setURL("https://api.github.com/repos/illtree/NekoBoxForAndroid/releases/latest")
                         }
